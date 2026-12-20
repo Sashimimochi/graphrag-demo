@@ -45,8 +45,8 @@ class AsyncRagApiTests(unittest.IsolatedAsyncioTestCase):
             patch.object(rag_module.genai, "Client", return_value=fake_client) as create_client,
         ):
             result = await embedding(["first chunk", "second chunk"], context="query")
+            create_client.assert_called_once_with(api_key="test-api-key")
 
-        create_client.assert_called_once_with(api_key=rag_module.API_KEY)
         self.assertTrue(async_client.closed)
         async_client.models.embed_content.assert_awaited_once()
         request = async_client.models.embed_content.await_args.kwargs
