@@ -56,7 +56,12 @@ class AsyncRagApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(request["config"].task_type, "RETRIEVAL_QUERY")
         self.assertEqual(request["config"].output_dimensionality, 768)
         self.assertEqual(result.shape, (2, 768))
-        np.testing.assert_allclose(np.linalg.norm(result, axis=1), [1.0, 1.0])
+        # float32 normalization leaves the norm off by ~1 ULP (1.19e-07),
+        # so the default rtol=1e-07 is too strict; 1e-6 still catches a
+        # missing normalization (norms would be ~13.9 and ~6.9).
+        np.testing.assert_allclose(
+            np.linalg.norm(result, axis=1), [1.0, 1.0], rtol=1e-6
+        )
 
     async def test_gemini_embedding_truncates_inputs_to_light_rag_limit(self):
         class FakeAsyncClient:
