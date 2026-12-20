@@ -35,6 +35,7 @@ class AsyncRagApiTests(unittest.IsolatedAsyncioTestCase):
             embedding_dim=768,
             max_token_size=2048,
             send_dimensions=True,
+            supports_asymmetric=True,
             func=rag_module.embedding_func,
         )
         async_client = FakeAsyncClient()

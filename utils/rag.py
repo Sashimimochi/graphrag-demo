@@ -177,6 +177,7 @@ async def initialize_rag():
             embedding_dim=EMBEDDING_DIM,
             max_token_size=MAX_TOKENS,
             send_dimensions=True,
+            supports_asymmetric=True,
             func=embedding_func
         ),
         graph_storage=graph_storage,
