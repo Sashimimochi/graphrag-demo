@@ -34,13 +34,10 @@ MAX_TOKENS = 2048
 
 `API_HOST`はLLM呼び出しに使用します。
 埋め込みモデル名が`gemini-`で始まる場合はGemini APIを、それ以外は`API_HOST`のOpenAI互換エンドポイントを使います。
-`gemini-embedding-001`は複数テキストを個別にベクトル化でき、768次元への出力にも対応しています。
 
-OpenAI APIを使う場合は、`.env`の`LLM_MODEL`を`gpt-4o-mini`に、`EMBEDDING_MODEL`を`text-embedding-3-small`に、`EMBEDDING_DIM`を1536に書き換えます。
-Claude系のAPIも、OpenAI互換のエンドポイント（プロキシ等）を用意すれば同じ方法で使えます。
+OpenAI APIを使う場合は、`.env`の`LLM_MODEL`、`EMBEDDING_MODEL`、`EMBEDDING_DIM`をお好みで選択してください。
 
-埋め込みモデルを変更した場合、既存インデックスのベクトルと新しいベクトルは同じ空間ではありません。
-既存データをそのまま流用せず、新しい作業ディレクトリでインデックスを作り直してください。
+モデルを変えた際は、インデックスを最初から作り直してください。
 
 ### データの準備
 
