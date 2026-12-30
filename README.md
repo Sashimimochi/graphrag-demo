@@ -2,7 +2,8 @@
 
 GraphRAGを試すサンプルコード
 
-本リポジトリは[LightRAG](https://github.com/HKUDS/LightRAG)をベースに実装しています。知識グラフの階層クラスタリングには[graspologic-native](https://github.com/graspologic-org/graspologic-native)のLeiden実装を使用しています。
+本リポジトリは[LightRAG](https://github.com/HKUDS/LightRAG)をベースに実装しています。
+知識グラフの階層クラスタリングには[graspologic-native](https://github.com/graspologic-org/graspologic-native)のLeiden実装を使用しています。
 
 ## Settings
 
@@ -18,7 +19,9 @@ NEO4J_PASSWORD = "graphrag" # Auraを使用する場合はインスタンス作�
 NEO4J_BROWSER_URI = "http://localhost:7474" # Auraを使用する場合はNeo4jのコンソール画面 https://console-preview.neo4j.io/tools/query
 ```
 
-このサンプルはOpenAI互換のLLM APIと埋め込みAPIを使う設定です。`.env`では次の値を使用します。既定はGemini APIです。
+このサンプルはOpenAI互換のLLM APIと埋め込みAPIを使う設定です。
+`.env`では次の値を使用します。
+既定はGemini APIです。
 
 ```conf
 API_KEY = "your_gemini_api_key"
@@ -29,7 +32,10 @@ EMBEDDING_DIM = 768
 MAX_TOKENS = 2048
 ```
 
-`API_HOST`はLLM呼び出しとOpenAI互換の埋め込み呼び出しに使用します。埋め込みモデル名が`gemini-`で始まる場合はGoogle Gen AI SDKからGemini APIを直接呼び出し、文書と検索クエリにそれぞれ`RETRIEVAL_DOCUMENT`/`RETRIEVAL_QUERY`を指定します。それ以外のモデル名の場合は`API_HOST`のOpenAI互換エンドポイントを使います。`gemini-embedding-001`は複数テキストを個別にベクトル化でき、768次元への出力にも対応しています。
+`API_HOST`はLLM呼び出しとOpenAI互換の埋め込み呼び出しに使用します。
+埋め込みモデル名が`gemini-`で始まる場合はGoogle Gen AI SDKからGemini APIを直接呼び出し、文書と検索クエリにそれぞれ`RETRIEVAL_DOCUMENT`/`RETRIEVAL_QUERY`を指定します。
+それ以外のモデル名の場合は`API_HOST`のOpenAI互換エンドポイントを使います。
+`gemini-embedding-001`は複数テキストを個別にベクトル化でき、768次元への出力にも対応しています。
 
 OpenAI APIを使う場合は、`.env`を次のように差し替えます。
 
@@ -44,9 +50,8 @@ MAX_TOKENS = 8191
 
 Claude系のAPIも、OpenAI互換のエンドポイント（プロキシ等）を用意すれば同じ方法で使えます。
 
-`text-embedding-004`は2026年1月14日にGemini APIで停止されたため、新規利用できません。既存の`.env`に`EMBEDDING_MODEL=text-embedding-004`や`LLM_MODEL=gemini-1.5-flash`が残っている場合は、上記の値に変更してください。
-
-埋め込みモデルを変更した場合、既存インデックスのベクトルと新しいベクトルは同じ空間ではありません。既存データをそのまま流用せず、新しい作業ディレクトリでインデックスを作り直してください。
+埋め込みモデルを変更した場合、既存インデックスのベクトルと新しいベクトルは同じ空間ではありません。
+既存データをそのまま流用せず、新しい作業ディレクトリでインデックスを作り直してください。
 ### データの準備
 
 `data`ディレクトリを作成し、使用するテキストデータを`.txt`形式で配置する。
@@ -64,7 +69,7 @@ make up
 ```
 
 で起動できる。
-起動が完了したら適当なブラウザでhttp://localhost:8501を開く。
+起動が完了したら適当なブラウザで`http://localhost:8501`を開く。
 
 画面の案内にしたがって、順次処理を実行していく。
 
@@ -78,7 +83,9 @@ make up
 uv sync --locked --no-dev
 ```
 
-直接依存のバージョンを変更したときは`pyproject.toml`を編集して`uv lock`を実行する。推移的依存関係も含めて更新するときは`uv lock --upgrade`を実行し、変更内容を確認して`pyproject.toml`と`uv.lock`をコミットする。DockerビルドとCIは`uv.lock`が`pyproject.toml`と一致しない場合に失敗する。
+直接依存のバージョンを変更したときは`pyproject.toml`を編集して`uv lock`を実行する。
+推移的依存関係も含めて更新するときは`uv lock --upgrade`を実行し、変更内容を確認して`pyproject.toml`と`uv.lock`をコミットする。
+DockerビルドとCIは`uv.lock`が`pyproject.toml`と一致しない場合に失敗する。
 
 ## Neo4jの使い方について
 
@@ -95,7 +102,7 @@ match (n) return n
 
 ### ローカルからマネージドサービスへのマイグレーション
 
-※neo4jのver.4.4.0以降でのみ有効
+※ neo4jのver.4.4.0以降でのみ有効
 
 ローカル（主にDockerコンテナ）のNeo4jに保存したデータをマネージドサービスのNeo4j Auraに移行する手順を示す。
 基本的には[公式ドキュメント](https://neo4j.com/docs/aura/classic/tutorials/migration/)にしたがう。
