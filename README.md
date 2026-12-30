@@ -10,17 +10,7 @@ GraphRAGを試すサンプルコード
 ### 環境変数の設定
 
 `.env`ファイルを用意する。
-
-```conf
-API_KEY = "your_api_key" # OpenAI API KEY, Gemini API Key, etc.
-NEO4J_URI = "bolt://host.docker.internal:7687" # Auraを使用する場合はインスタンス作成時に表示されるURI名をファイルベースストレージを使う場合は空文字
-NEO4J_USERNAME = "neo4j" # Auraを使用する場合はインスタンス作成時に表示される値
-NEO4J_PASSWORD = "graphrag" # Auraを使用する場合はインスタンス作成時に表示される値
-NEO4J_BROWSER_URI = "http://localhost:7474" # Auraを使用する場合はNeo4jのコンソール画面 https://console-preview.neo4j.io/tools/query
-```
-
 このサンプルはOpenAI互換のLLM APIと埋め込みAPIを使う設定です。
-`.env`では次の値を使用します。
 既定はGemini APIです。
 
 ```conf
@@ -30,6 +20,10 @@ LLM_MODEL = "gemini-3.8-flash"
 EMBEDDING_MODEL = "gemini-embedding-001"
 EMBEDDING_DIM = 768
 MAX_TOKENS = 2048
+NEO4J_URI = "bolt://host.docker.internal:7687" # Auraを使用する場合はインスタンス作成時に表示されるURI名をファイルベースストレージを使う場合は空文字
+NEO4J_USERNAME = "neo4j" # Auraを使用する場合はインスタンス作成時に表示される値
+NEO4J_PASSWORD = "graphrag" # Auraを使用する場合はインスタンス作成時に表示される値
+NEO4J_BROWSER_URI = "http://localhost:7474" # Auraを使用する場合はNeo4jのコンソール画面 https://console-preview.neo4j.io/tools/query
 ```
 
 `API_HOST`はLLM呼び出しに使用します。
