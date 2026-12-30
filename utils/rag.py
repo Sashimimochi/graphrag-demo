@@ -10,7 +10,7 @@ from lightrag.kg.shared_storage import (
     finalize_pipeline_ingress,
     initialize_pipeline_status,
 )
-from lightrag.llm.openai import openai_complete_if_cache
+from lightrag.llm.openai import openai_complete_if_cache, openai_embed
 from lightrag.utils import EmbeddingFunc, setup_logger
 from utils.common import select_graph_storage
 from raganything import RAGAnything, RAGAnythingConfig
@@ -64,16 +64,25 @@ async def embedding_func(
     max_token_size: int | None = None,
     context: str = "document",
 ) -> np.ndarray:
-    """Generate one normalized Gemini embedding per input text."""
+    """Generate one normalized embedding per input text.
+
+    Gemini models use the Google Gen AI SDK; other models use an
+    OpenAI-compatible endpoint, so the provider can be swapped via .env.
+    """
     dimension = embedding_dim or EMBEDDING_DIM
     token_limit = max_token_size or MAX_TOKENS
-    if EMBEDDING_MODEL == "gemini-embedding-001":
-        token_limit = min(token_limit, 2048)
     if not texts:
         return np.empty((0, dimension), dtype=np.float32)
     if not API_KEY:
-        raise RuntimeError("Gemini API key is missing. Set API_KEY in .env.")
+        raise RuntimeError("API key is missing. Set API_KEY in .env.")
 
+    if EMBEDDING_MODEL.startswith("gemini-"):
+        return await _gemini_embedding_func(texts, dimension, token_limit, context)
+    return await _openai_compatible_embedding_func(texts, dimension, token_limit, context)
+
+
+async def _gemini_embedding_func(texts, dimension, token_limit, context):
+    """Generate embeddings with the Google Gen AI SDK (Gemini models)."""
     # Match LightRAG's existing OpenAI embedding path: use cl100k_base for
     # unknown model tokenizers and truncate over-limit inputs before the API call.
     truncated_texts = []
@@ -107,7 +116,33 @@ async def embedding_func(
             f"Gemini returned embedding shape {vectors.shape}; expected {(len(truncated_texts), dimension)}."
         )
 
-    # gemini-embedding-001 does not normalize truncated (non-3072) outputs.
+    return _normalize_embeddings(vectors)
+
+
+async def _openai_compatible_embedding_func(texts, dimension, token_limit, context):
+    """Generate embeddings via an OpenAI-compatible endpoint."""
+    # Call the unwrapped function: openai_embed is decorated with
+    # @wrap_embedding_func_with_attrs, whose wrapper would inject its own
+    # embedding_dim/max_token_size. Use .func to pass ours explicitly.
+    vectors = await openai_embed.func(
+        texts,
+        model=EMBEDDING_MODEL,
+        base_url=BASE_URL,
+        api_key=API_KEY,
+        embedding_dim=dimension,
+        max_token_size=token_limit,
+        context=context,
+    )
+    vectors = np.asarray(vectors, dtype=np.float32)
+    if vectors.shape != (len(texts), dimension):
+        raise RuntimeError(
+            f"Embedding API returned shape {vectors.shape}; expected {(len(texts), dimension)}."
+        )
+    return _normalize_embeddings(vectors)
+
+
+def _normalize_embeddings(vectors):
+    """L2-normalize embedding rows (a no-op when already normalized)."""
     norms = np.linalg.norm(vectors, axis=1, keepdims=True)
     return vectors / np.maximum(norms, np.finfo(np.float32).eps)
 
