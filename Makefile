@@ -21,9 +21,9 @@ up-local:
 	@make launch-local
 	@make open
 
-check-mineru:
-	docker compose exec app mineru --version
-	docker compose exec app python -c "from raganything import RAGAnything; rag = RAGAnything(); print('✅ MinerU installed properly' if rag.check_parser_installation() else '❌ MinerU installation issue')"
+check-docling:
+	docker compose exec app docling --version
+	docker compose exec app python -c "from raganything import RAGAnything, RAGAnythingConfig; rag = RAGAnything(config=RAGAnythingConfig(parser='docling')); print('✅ Docling installed properly' if rag.check_parser_installation() else '❌ Docling installation issue')"
 
 jupyter:
 	docker-compose exec app jupyter lab --allow-root --no-browser --ip 0.0.0.0 --port 8888

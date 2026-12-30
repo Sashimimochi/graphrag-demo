@@ -191,10 +191,6 @@ async def initialize_rag():
     return rag
 
 def initialize_rag_anything(rag):
-    # Docling instead of MinerU: MinerU 4.x removed the `mineru -p` CLI that
-    # RAGAnything 1.2.10 drives, and MinerU 2.x/3.x conflict with
-    # google-genai 2.29.0 (pydantic) and pillow 13 (gradio). Docling is a
-    # RAGAnything built-in parser and resolves cleanly.
     config = RAGAnythingConfig(
        working_dir=st.session_state.working_dir,
        parser="docling",

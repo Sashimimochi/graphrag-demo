@@ -48,12 +48,7 @@ import streamlit as st
 
 
 def cluster_graph(graph, strategy):
-    """Return GraphRAG-compatible hierarchical Leiden communities.
-
-    GraphRAG 3.x delegates this operation to graspologic-native. Calling that
-    implementation directly keeps the previous hierarchy and max-cluster-size
-    behavior without depending on the GraphRAG package and its unrelated stack.
-    """
+    """Return hierarchical Leiden communities."""
     if graph.number_of_nodes() == 0:
         return []
 
@@ -64,8 +59,7 @@ def cluster_graph(graph, strategy):
     if max_cluster_size < 1:
         raise ValueError("max_cluster_size must be a positive integer")
 
-    # Match GraphRAG's undirected edge-list representation. Normalizing each
-    # pair and sorting the final list keeps results stable across runs.
+    # Normalize each pair and sort the final list to keep results stable across runs.
     edges_by_pair = {}
     for source, target, attributes in graph.edges(data=True):
         source, target = sorted((str(source), str(target)))
