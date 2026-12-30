@@ -83,9 +83,6 @@ async def embedding_func(
 
 async def _gemini_embedding_func(texts, dimension, token_limit, context):
     """Generate embeddings with the Google Gen AI SDK (Gemini models)."""
-    if EMBEDDING_MODEL == "gemini-embedding-001":
-        token_limit = min(token_limit, 2048)
-
     # Match LightRAG's existing OpenAI embedding path: use cl100k_base for
     # unknown model tokenizers and truncate over-limit inputs before the API call.
     truncated_texts = []
