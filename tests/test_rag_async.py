@@ -78,9 +78,12 @@ class AsyncRagApiTests(unittest.IsolatedAsyncioTestCase):
             async def __aexit__(self, exc_type, exc, traceback):
                 return None
 
+        # The truncation limit is the configured max_token_size
+        # (MAX_TOKENS from .env in production), not a hardcoded cap,
+        # so set it to the Gemini limit here to verify truncation.
         embedding = EmbeddingFunc(
             embedding_dim=768,
-            max_token_size=4096,
+            max_token_size=2048,
             send_dimensions=True,
             func=rag_module.embedding_func,
         )
