@@ -1,56 +1,52 @@
 # GraphRAG Demo
 
-GraphRAGを試すサンプルコード
+本リポジトリはGraphRAGを試すサンプルコードです。
+以下の書籍のサンプルコードリポジトリです。
 
-本リポジトリは[lightrag](https://github.com/HKUDS/LightRAG)をベースに実装しています。
+- [徹底攻略GraphRAG〜RAGを越えたその先の検索体験を開発せよ！〜：もちっとカフェ](https://techbookfest.org/product/mS8k7jJxLPPuVn9xh3yWNn?productVariantID=2h8346wr3iJeYjqxYDZyUf)
+- [徹底攻略GraphRAG〜RAGを越えたその先の検索体験を開発せよ！〜 \- もちっとカフェ \- BOOTH](https://booth.pm/ja/items/6992788)
+- [GraphRAG完全ガイド　RAGを越えた検索体験の実現に向けて \| インプレス NextPublishing](https://nextpublishing.jp/book/19297.html)
+
+本リポジトリは[LightRAG](https://github.com/HKUDS/LightRAG)をベースに実装しています。
+知識グラフの階層クラスタリングには[graspologic-native](https://github.com/graspologic-org/graspologic-native)のLeiden実装を使用しています。
 
 ## Settings
 
 ### 環境変数の設定
 
-`.env`ファイルを用意する。
+はじめに`.env`ファイルを用意します。
+
+サンプル設定として、`.env.example`を用意しています。
+必要に応じてコピーしてご使用ください。
+
+デフォルトでは、LLMはGemini API、グラフストレージはNeo4jを使用するようにしてあります。
 
 ```conf
-API_KEY = "your_api_key" # OpenAI API KEY, Gemini API Key, etc.
-NEO4J_URI = "bolt://host.docker.internal:7687" # Auraを使用する場合はインスタンス作成時に表示されるURI名をファイルベースストレージを使う場合は空文字
+API_KEY = "your_gemini_api_key"
+API_HOST = "https://generativelanguage.googleapis.com/v1beta/openai/"
+LLM_MODEL = "gemini-3.8-flash"
+EMBEDDING_MODEL = "gemini-embedding-001"
+EMBEDDING_DIM = 768
+MAX_TOKENS = 2048
+NEO4J_URI = "bolt://host.docker.internal:7687" # Auraを使用する場合はインスタンス作成時に表示されるURI名を、ファイルベースストレージを使う場合は空文字
 NEO4J_USERNAME = "neo4j" # Auraを使用する場合はインスタンス作成時に表示される値
 NEO4J_PASSWORD = "graphrag" # Auraを使用する場合はインスタンス作成時に表示される値
 NEO4J_BROWSER_URI = "http://localhost:7474" # Auraを使用する場合はNeo4jのコンソール画面 https://console-preview.neo4j.io/tools/query
 ```
 
-原則、Geminiを使う想定なので、別のAPIを使用する場合は`BASE_URL`などを適宜変更する必要がある。
+使用するLLMに応じて`API_HOST`、`LLM_MODEL`、`EMBEDDING_MODEL`、`EMBEDDING_DIM`は適宜変更してください。
+OpenAI API互換のAPIであればいずれも指定可能です。
 
-```python
-BASE_URL="https://generativelanguage.googleapis.com/v1beta/openai"
+なお、埋め込みモデル名が`gemini-`で始まる場合はGemini APIを、それ以外は`API_HOST`のOpenAI互換エンドポイントを使います。
 
-async def llm_model_func(
-    prompt, system_prompt=None, history_messages=[], **kwargs
-) -> str:
-    return await openai_complete_if_cache(
-        "gemini-1.5-flash",
-        prompt,
-        system_prompt=system_prompt,
-        history_messages=history_messages,
-        api_key=API_KEY,
-        base_url=BASE_URL,
-        **kwargs
-    )
-
-async def embedding_func(texts: list[str]) -> np.ndarray:
-    return await openai_embedding(
-        texts,
-        model="text-embedding-004",
-        api_key=API_KEY,
-        base_url=BASE_URL,
-    )
-```
+モデルを変えた際は、インデックスを最初から作り直してください。
 
 ### データの準備
 
-`data`ディレクトリを作成し、使用するテキストデータを`.txt`形式で配置する。
+`data`ディレクトリを作成し、使用するテキストデータを`.txt`形式で配置してください。
 
-サンプルデータを使用する場合は以下のコマンドで取得できる。
-サンプルデータは小説クリスマスキャロルになっている。
+サンプルデータを使用する場合は以下のコマンドで取得できます。
+サンプルデータは小説クリスマスキャロルのテキストデータを使用します。
 ```bash
 make setup
 ```
@@ -61,31 +57,19 @@ make setup
 make up
 ```
 
-で起動できる。
-起動が完了したら適当なブラウザで http://localhost:8501 を開く。
+で起動できます。
+起動が完了したら適当なブラウザで`http://localhost:8501`を開いてください。
 
-画面の案内にしたがって、順次処理を実行していく。
-
-## 依存関係の管理
-
-直接依存関係は `pyproject.toml`、解決済みの全依存関係はコミット対象の `uv.lock` で管理する。
-
-ローカルで開発環境を構築する場合は Python 3.12 と uv を用意し、以下を実行する。
-
-```bash
-uv sync --locked --no-dev
-```
-
-直接依存のバージョンを変更したときは `pyproject.toml` を編集して `uv lock` を実行する。推移的依存関係も含めて更新するときは `uv lock --upgrade` を実行し、変更内容を確認して `pyproject.toml` と `uv.lock` をコミットする。Docker ビルドと CI は `uv.lock` が `pyproject.toml` と一致しない場合に失敗する。
+画面の案内にしたがって、順次処理を実行していきます。
 
 ## Neo4jの使い方について
 
-グラフストレージとしてNeo4jを使用する場合のTipsを記載する。
+グラフストレージとしてNeo4jを使用する場合のTipsです。
 
 ### サンプルクエリ
 
-Neo4jでは、Cypherというグラフクエリ言語を用いてデータを操作する。
-たとえば、全件取得する場合は以下を実行する。
+Neo4jでは、Cypherというグラフクエリ言語を用いてデータを操作します。
+たとえば、全件取得する場合は以下を実行します。
 
 ```cypher
 match (n) return n
@@ -95,11 +79,11 @@ match (n) return n
 
 ※ neo4jのver.4.4.0以降でのみ有効
 
-ローカル（主にDockerコンテナ）のNeo4jに保存したデータをマネージドサービスのNeo4j Auraに移行する手順を示す。
-基本的には[公式ドキュメント](https://neo4j.com/docs/aura/classic/tutorials/migration/)にしたがう。
+ローカル（主にDockerコンテナ）のNeo4jに保存したデータをマネージドサービスのNeo4j Auraに移行する手順です。
+基本的には[公式ドキュメント](https://neo4j.com/docs/aura/classic/tutorials/migration/)にしたがいます。
 
-コンテナ内に入って以下のコマンドを実行する。
-進捗が適宜表示されるので完了まで待つ。
+コンテナ内に入って以下のコマンドを実行してください。
+進捗が適宜表示されるので完了まで待つだけで完了です。
 
 ```bash
 bin/neo4j-admin dump --database=neo4j --to=/dumps/neo4j
@@ -137,13 +121,15 @@ It is safe to delete the dump file now: /dumps/neo4j
 
 ## Jupyterを使って可視化する場合
 
-[yFiles](https://github.com/yWorks/yfiles-jupyter-graphs)を使って可視化したい場合は、Jupyter Labを立ち上げる必要がある。
-コードは[GraphRAG](https://github.com/microsoft/graphrag/blob/v1.0.1/examples_notebooks/community_contrib/yfiles-jupyter-graphs/graph-visualization.ipynb)のサンプルコードを参考にしている。
+[yFiles](https://github.com/yWorks/yfiles-jupyter-graphs)を使って、よりリッチにグラフ構造の可視化が可能です。
+使用する場合は、Jupyter Labを立ち上げる必要があります。
 
-以下のコマンドを実行して、Jupyter Labを起動する。
+以下のコマンドを実行して、Jupyter Labを起動してください。
 
 ```bash
-docker-compose exec app jupyter lab --allow-root --ip 0.0.0.0
+make jupyter
 ```
+画面内に表示されたURLに任意のブラウザでアクセスしてください。
+あとはお好みの`dataset`を指定して上から順に実行してください。
 
-あとはお好みの`dataset`を指定して上から順に実行する。
+なお、階層クラスタリングには`graspologic-native`を使用し、グラフの表示には`yFiles Jupyter Graphs`を使用しています。
