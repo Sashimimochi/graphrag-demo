@@ -29,7 +29,7 @@ NEO4J_BROWSER_URI = "http://localhost:7474" # Auraを使用する場合はNeo4j�
 `API_HOST`はLLM呼び出しに使用します。
 埋め込みモデル名が`gemini-`で始まる場合はGemini APIを、それ以外は`API_HOST`のOpenAI互換エンドポイントを使います。
 
-OpenAI APIを使う場合は、`.env`の`LLM_MODEL`、`EMBEDDING_MODEL`、`EMBEDDING_DIM`をお好みで選択してください。
+`LLM_MODEL`、`EMBEDDING_MODEL`、`EMBEDDING_DIM`はお好みで選択してください。
 
 モデルを変えた際は、インデックスを最初から作り直してください。
 
