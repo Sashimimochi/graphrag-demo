@@ -18,7 +18,7 @@ NEO4J_PASSWORD = "graphrag" # Auraを使用する場合はインスタンス作�
 NEO4J_BROWSER_URI = "http://localhost:7474" # Auraを使用する場合はNeo4jのコンソール画面 https://console-preview.neo4j.io/tools/query
 ```
 
-このサンプルはGemini APIを使う設定を標準にしています。`.env`では次の値を使用します。
+このサンプルはOpenAI互換のLLM APIと埋め込みAPIを使う設定です。`.env`では次の値を使用します。既定はGemini APIです。
 
 ```conf
 API_KEY = "your_gemini_api_key"
@@ -29,7 +29,20 @@ EMBEDDING_DIM = 768
 MAX_TOKENS = 2048
 ```
 
-`API_HOST`はLLM呼び出しに使用します。埋め込み生成はGoogle Gen AI SDKからGemini APIを直接呼び出し、文書と検索クエリにそれぞれ`RETRIEVAL_DOCUMENT`/`RETRIEVAL_QUERY`を指定します。`gemini-embedding-001`は複数テキストを個別にベクトル化でき、768次元への出力にも対応しています。
+`API_HOST`はLLM呼び出しとOpenAI互換の埋め込み呼び出しに使用します。埋め込みモデル名が`gemini-`で始まる場合はGoogle Gen AI SDKからGemini APIを直接呼び出し、文書と検索クエリにそれぞれ`RETRIEVAL_DOCUMENT`/`RETRIEVAL_QUERY`を指定します。それ以外のモデル名の場合は`API_HOST`のOpenAI互換エンドポイントを使います。`gemini-embedding-001`は複数テキストを個別にベクトル化でき、768次元への出力にも対応しています。
+
+OpenAI APIを使う場合は、`.env`を次のように差し替えます。
+
+```conf
+API_KEY = "your_openai_api_key"
+API_HOST = "https://api.openai.com/v1"
+LLM_MODEL = "gpt-4o-mini"
+EMBEDDING_MODEL = "text-embedding-3-small"
+EMBEDDING_DIM = 1536
+MAX_TOKENS = 8191
+```
+
+Claude系のAPIも、OpenAI互換のエンドポイント（プロキシ等）を用意すれば同じ方法で使えます。
 
 `text-embedding-004`は2026年1月14日にGemini APIで停止されたため、新規利用できません。既存の`.env`に`EMBEDDING_MODEL=text-embedding-004`や`LLM_MODEL=gemini-1.5-flash`が残っている場合は、上記の値に変更してください。
 
