@@ -19,8 +19,9 @@ NEO4J_PASSWORD = "graphrag" # Auraを使用する場合はインスタンス作�
 NEO4J_BROWSER_URI = "http://localhost:7474" # Auraを使用する場合はNeo4jのコンソール画面 https://console-preview.neo4j.io/tools/query
 ```
 
-このサンプルはGemini APIを使う設定を標準にしています。
+このサンプルはOpenAI互換のLLM APIと埋め込みAPIを使う設定です。
 `.env`では次の値を使用します。
+既定はGemini APIです。
 
 ```conf
 API_KEY = "your_gemini_api_key"
@@ -32,11 +33,15 @@ MAX_TOKENS = 2048
 ```
 
 `API_HOST`はLLM呼び出しに使用します。
-埋め込み生成はGoogle Gen AI SDKからGemini APIを直接呼び出し、文書と検索クエリにそれぞれ`RETRIEVAL_DOCUMENT`/`RETRIEVAL_QUERY`を指定します。
+埋め込みモデル名が`gemini-`で始まる場合はGemini APIを、それ以外は`API_HOST`のOpenAI互換エンドポイントを使います。
 `gemini-embedding-001`は複数テキストを個別にベクトル化でき、768次元への出力にも対応しています。
+
+OpenAI APIを使う場合は、`.env`の`LLM_MODEL`を`gpt-4o-mini`に、`EMBEDDING_MODEL`を`text-embedding-3-small`に、`EMBEDDING_DIM`を1536に書き換えます。
+Claude系のAPIも、OpenAI互換のエンドポイント（プロキシ等）を用意すれば同じ方法で使えます。
 
 埋め込みモデルを変更した場合、既存インデックスのベクトルと新しいベクトルは同じ空間ではありません。
 既存データをそのまま流用せず、新しい作業ディレクトリでインデックスを作り直してください。
+
 ### データの準備
 
 `data`ディレクトリを作成し、使用するテキストデータを`.txt`形式で配置する。
