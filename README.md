@@ -10,6 +10,22 @@
 本リポジトリは[LightRAG](https://github.com/HKUDS/LightRAG)をベースに実装しています。
 知識グラフの階層クラスタリングには[graspologic-native](https://github.com/graspologic-org/graspologic-native)のLeiden実装を使用しています。
 
+## バージョンの選び方
+
+本リポジトリは、ライブラリの切り替えに伴い、リリースタグが大きく分かれています。
+お手持ちの書籍や目的に合わせて、使うタグを選んでください。
+
+- 最新版を使いたい方は、`v3.0.0`以降をお使いください。
+Microsoft GraphRAGを使わず、LightRAGのみで動作します。
+- Microsoft GraphRAGを使いたい方は、`v2`系をお使いください。
+`v2`系はMicrosoft GraphRAGとLightRAGの両方を含み、マルチモーダル検索にも対応しています。
+- `v1`系はテキスト検索のみで、マルチモーダル検索には対応していません。
+
+書籍との対応は次の通りです。
+
+- 技術書典『徹底攻略GraphRAG』をお持ちの方は、`v1`系をお使いください。
+- 商業誌『GraphRAG完全ガイド』をお持ちの方は、`v2`系をお使いください。
+
 ## Settings
 
 ### 環境変数の設定
