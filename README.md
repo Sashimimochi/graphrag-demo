@@ -10,7 +10,7 @@
 本リポジトリは[LightRAG](https://github.com/HKUDS/LightRAG)をベースに実装しています。
 知識グラフの階層クラスタリングには[graspologic-native](https://github.com/graspologic-org/graspologic-native)のLeiden実装を使用しています。
 
-## バージョンの選び方
+## 使用バージョンについて
 
 本リポジトリは、ライブラリの切り替えに伴い、リリースタグが大きく分かれています。
 お手持ちの書籍や目的に合わせて、使うタグを選んでください。
